@@ -17,6 +17,27 @@ pub struct LiveSession {
     pub zellij_session: Option<String>,
     pub pane: Option<String>,
     detail: String,
+    #[serde(default)]
+    notifications: Vec<SessionNotification>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct SessionNotification {
+    sequence: u64,
+    status: Status,
+    title: String,
+    detail: String,
+    created_at: u64,
+}
+
+pub struct Update<'a> {
+    pub id: String,
+    pub cwd: PathBuf,
+    pub name: Option<String>,
+    pub suggested_title: Option<String>,
+    pub tool: &'static str,
+    pub status: Status,
+    pub detail: &'a str,
 }
 
 /// 读取已有快照，首次收到会话事件时返回空值。
@@ -29,28 +50,55 @@ pub fn load(id: &str) -> io::Result<Option<LiveSession>> {
 }
 
 /// 统一落盘 agent 元数据，供看板和终端定位共用。
-pub fn record(
-    id: String,
-    cwd: PathBuf,
-    title: Option<String>,
-    tool: &str,
-    status: Status,
-    detail: &str,
-) -> io::Result<()> {
-    let path = session_path(&id)?;
-    let project = cwd
+pub fn record(event: Update<'_>, previous: Option<LiveSession>) -> io::Result<()> {
+    let path = session_path(&event.id)?;
+    let project = event
+        .cwd
         .file_name()
-        .unwrap_or(cwd.as_os_str())
+        .unwrap_or(event.cwd.as_os_str())
         .to_string_lossy()
         .into_owned();
+    let previous_status = previous.as_ref().map(|session| session.status);
+    let (saved_title, mut notifications) = previous
+        .map(|session| {
+            // 老快照也用项目名占位，可以在下一条用户输入时获得标题。
+            let title = (session.title != session.project).then_some(session.title);
+            (title, session.notifications)
+        })
+        .unwrap_or_default();
+    let title = event
+        .name
+        .filter(|name| !name.trim().is_empty())
+        .or(saved_title)
+        .or_else(|| event.suggested_title.as_deref().and_then(short_title))
+        .unwrap_or_else(|| project.clone());
+    let updated_at = now();
+
+    // 仅保存进入需关注状态的事件，轮询期间短暂出现的提示也能查看。
+    if matches!(event.status, Status::Attention | Status::Finished)
+        && previous_status != Some(event.status)
+    {
+        const RECENT_NOTIFICATIONS: usize = 8;
+        let sequence = notifications.last().map_or(1, |last| last.sequence + 1);
+        if notifications.len() == RECENT_NOTIFICATIONS {
+            notifications.remove(0);
+        }
+        notifications.push(SessionNotification {
+            sequence,
+            status: event.status,
+            title: title.clone(),
+            detail: event.detail.into(),
+            created_at: updated_at,
+        });
+    }
     let session = LiveSession {
-        id,
-        title: title.unwrap_or_else(|| project.clone()),
-        tool: tool.into(),
+        id: event.id,
+        title,
+        tool: event.tool.into(),
         project,
-        status,
-        detail: detail.into(),
-        updated_at: now(),
+        status: event.status,
+        detail: event.detail.into(),
+        updated_at,
         zellij_session: env::var("ZELLIJ_SESSION_NAME").ok(),
         pane: env::var("ZELLIJ_PANE_ID").ok().map(|id| {
             if id.starts_with("terminal_") {
@@ -59,12 +107,25 @@ pub fn record(
                 format!("terminal_{id}")
             }
         }),
+        notifications,
     };
     // 原子替换快照，让轮询始终读到完整 JSON。
     fs::create_dir_all(state_dir()?)?;
     let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
     fs::write(&temporary, serde_json::to_vec(&session)?)?;
     fs::rename(temporary, path)
+}
+
+/// 用首个非空行生成短标题，保持中文和其他 Unicode 字符完整。
+fn short_title(input: &str) -> Option<String> {
+    const TITLE_LIMIT: usize = 44;
+    let line = input.lines().map(str::trim).find(|line| !line.is_empty())?;
+    let mut characters = line.chars().filter(|value| !value.is_control());
+    let mut title: String = characters.by_ref().take(TITLE_LIMIT).collect();
+    if characters.next().is_some() {
+        title.push('…');
+    }
+    (!title.is_empty()).then_some(title)
 }
 
 /// 在 agent 初始化前保留命令行提供的会话标题。
@@ -100,16 +161,13 @@ pub fn find(id: &str) -> io::Result<LiveSession> {
     load(id)?.ok_or_else(|| io::Error::new(ErrorKind::NotFound, "未找到会话"))
 }
 
-/// 会话 ID 会成为文件名，在此验证 UUID 形状。
+/// 会话 ID 会成为文件名，接受各工具的 UUID 或短 ID。
 fn session_path(id: &str) -> io::Result<PathBuf> {
-    if id.len() != 36
-        || !id.bytes().enumerate().all(|(index, byte)| {
-            if matches!(index, 8 | 13 | 18 | 23) {
-                byte == b'-'
-            } else {
-                byte.is_ascii_hexdigit()
-            }
-        })
+    if id.is_empty()
+        || id.len() > 96
+        || !id
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
     {
         return Err(io::Error::new(ErrorKind::InvalidInput, "无效的会话 ID"));
     }

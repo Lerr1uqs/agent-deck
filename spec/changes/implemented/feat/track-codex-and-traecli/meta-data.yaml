@@ -1,0 +1,10 @@
+id: track-codex-and-traecli
+title: Track Codex And Traecli
+kind: feat
+priority: P2
+createdAt: '2026-12-08T10:32:06+08:00'
+updatedAt: '2026-12-08T10:36:47+08:00'
+affects:
+- type: capability
+  id: codex-and-traecli-sessions
+  change: create

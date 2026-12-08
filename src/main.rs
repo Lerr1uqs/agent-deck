@@ -1,4 +1,4 @@
-mod claude;
+mod hooks;
 mod live_session;
 mod pi;
 mod session;
@@ -11,6 +11,7 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
+use hooks::Agent;
 use session::Session;
 use std::{
     env,
@@ -25,7 +26,9 @@ type Sessions = Arc<Mutex<Vec<Session>>>;
 async fn main() -> std::io::Result<()> {
     let mut args = env::args().skip(1);
     match args.next().as_deref() {
-        Some("claude") => return claude::launch(args.collect()),
+        Some("claude") => return hooks::launch(Agent::Claude, args.collect()),
+        Some("codex") => return hooks::launch(Agent::Codex, args.collect()),
+        Some("traecli") => return hooks::launch(Agent::Trae, args.collect()),
         Some("pi") => return pi::launch(args.collect()),
         Some("pi-hook") => {
             let payload = args.next().ok_or_else(|| {
@@ -33,12 +36,9 @@ async fn main() -> std::io::Result<()> {
             })?;
             return pi::record(&payload);
         }
-        Some("claude-hook") => {
-            if let Err(error) = claude::record() {
-                eprintln!("Agent Deck hook: {error}");
-            }
-            return Ok(());
-        }
+        Some("claude-hook") => return record_hook(Agent::Claude),
+        Some("codex-hook") => return record_hook(Agent::Codex),
+        Some("trae-hook") => return record_hook(Agent::Trae),
         None => {}
         Some(command) => {
             return Err(std::io::Error::new(
@@ -65,7 +65,15 @@ async fn main() -> std::io::Result<()> {
     Ok(())
 }
 
-/// 读取 Claude 与 Pi 最近一次保存的状态。
+/// 钩子只记录状态，失败时也不影响原工具的回合。
+fn record_hook(agent: Agent) -> std::io::Result<()> {
+    if let Err(error) = hooks::record(agent) {
+        eprintln!("Agent Deck hook: {error}");
+    }
+    Ok(())
+}
+
+/// 读取受管工具最近一次保存的状态。
 async fn list_live_sessions() -> Result<Json<Vec<live_session::LiveSession>>, StatusCode> {
     live_session::list()
         .map(Json)

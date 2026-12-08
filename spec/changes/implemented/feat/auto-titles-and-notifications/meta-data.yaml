@@ -1,0 +1,10 @@
+id: auto-titles-and-notifications
+title: Auto Titles And Notifications
+kind: feat
+priority: P2
+createdAt: '2026-12-08T10:28:42+08:00'
+updatedAt: '2026-12-08T10:36:47+08:00'
+affects:
+- type: capability
+  id: session-titles-and-notifications
+  change: create

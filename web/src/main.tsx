@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/noto-sans-sc'
 import { ResizeHandle } from './ResizeHandle'
+import { SessionNotifications } from './SessionNotifications'
+import type { SessionNotice } from './SessionNotifications'
 import {
   Activity, ArrowUpRight, Bell, CircleCheck, CircleDot, Code2, Command, Folder, Orbit,
   Layers3, Search, SquareTerminal, X,
@@ -14,6 +16,7 @@ type Session = {
   id: number | string; title: string; tool: string; project: string; status: Status;
   updated_at: number; zellij_session: string | null; pane: string | null; detail: string;
   approval?: string | null; output?: string;
+  notifications?: SessionNotice[];
 }
 type Filter = 'all' | Status
 
@@ -117,6 +120,13 @@ function App() {
     }
   }
 
+  /** 从通知跳转时恢复全部会话，避免原搜索条件隐藏目标。 */
+  function openNotifiedSession(id: Session['id']) {
+    setFilter('all')
+    setQuery('')
+    selectSession(id)
+  }
+
   /** 切换环境时清空旧列表和状态，下一次请求加载对应的数据源。 */
   function toggleEnvironment() {
     setLoading(true)
@@ -173,6 +183,7 @@ function App() {
       <header className="topbar">
         <div className="brand"><span className="brand-icon"><Command size={21} /></span>Agent Deck</div>
         <div className="environment-controls">
+          {!demo && !loading && <SessionNotifications sessions={sessions} onSelect={openNotifiedSession} />}
           <div className="environment"><span />{demo ? '演示环境' : '真实会话'}</div>
           <button className="environment-switch" onClick={toggleEnvironment}>
             {demo ? '返回真实会话' : '查看演示'}
@@ -238,7 +249,7 @@ function App() {
             {visible.length === 0 && (
               !loading && !demo && sessions.length === 0 && !connectionError
                 ? <div className="empty live-empty"><SquareTerminal size={25} /><strong>还没有受管会话</strong>
-                    <p>在 Zellij pane 中进入 Agent Deck 项目目录，再启动 Pi 或 Claude Code。</p>
+                    <p>在 Zellij pane 中启动 Pi、Claude Code、Codex 或 TRAE CLI。</p>
                     <code>./target/debug/agent-deck pi --name "我的任务"</code>
                   </div>
                 : <p className="empty">{loading ? '正在载入会话…' : '没有匹配的会话'}</p>
@@ -308,6 +319,7 @@ function ToolIcon({ tool }: { tool: string }) {
   const icons: Record<string, ReactNode> = {
     'Claude Code': <Activity size={19} />, Codex: <Command size={18} />, OpenCode: <Code2 size={19} />,
     Pi: <Orbit size={19} />,
+    'TRAE CLI': <SquareTerminal size={19} />,
   }
   return <span className={`tool-icon ${tool.toLowerCase().replace(' ', '-')}`}>{icons[tool]}</span>
 }

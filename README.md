@@ -35,6 +35,23 @@ zellij attach -c pi-deck options --web-sharing on
 
 启动器只为本次 Pi 进程加载 Deck 扩展，沿用原有登录和参数。扩展会上报启动、作业、等待输入、作业结束和退出事件。
 
+## 接入 Codex 与 TRAE CLI
+
+在各自的 Zellij session 中，从项目目录运行相应命令：
+
+```sh
+./target/debug/agent-deck codex
+./target/debug/agent-deck traecli
+```
+
+Codex 与 TRAE CLI 的 hooks 随本次启动传入。首次使用时，在各自的 CLI 里通过 `/hooks` 检查并信任 Agent Deck hooks。TRAE CLI 需先完成官方登录，可运行 `traecli login` 或使用首次启动时的登录界面。
+
+## 自动标题与通知
+
+四种工具都可以省略 `--name`。会话先显示项目名，收到第一条有效指令后，用首行生成最多 44 字的标题。已有的显式会话名优先。
+
+进入「待处理」或「本轮结束」后，事件会出现在 Deck 右上角的「通知」。点击通知能选中对应会话。桌面通知可在面板中单独开启，需要 Deck 页面保持打开并获得浏览器授权。
+
 ## 在 Deck 里使用终端
 
 在 [本机看板](http://127.0.0.1:8787) 左侧选中会话，右侧会通过本机 `127.0.0.1:8789` 代理加载官方 Zellij 终端。每个 agent 使用独立的 Zellij session，切换左侧行即可切换终端。右侧的登录和输入都由 Zellij 处理。
@@ -43,7 +60,7 @@ zellij attach -c pi-deck options --web-sharing on
 
 首次连接时，Zellij 会要求输入用 `zellij web --create-token` 生成的登录 token。打开 session 后，可以在 Web 客户端选中 Claude 所在的 pane。
 
-本地状态位于 `${XDG_STATE_HOME:-~/.local/state}/agent-deck/sessions`，可用 `AGENT_DECK_STATE_DIR` 为看板和启动器指定同一个替代目录。它只保存状态、项目名、会话名、事件时间和 Zellij 地址等看板元数据。Rust 服务仅监听本地回环地址。
+本地状态位于 `${XDG_STATE_HOME:-~/.local/state}/agent-deck/sessions`，可用 `AGENT_DECK_STATE_DIR` 为看板和启动器指定同一个替代目录。快照保存会话标题、项目、状态、近期通知及 Zellij 地址。自动标题取自首条提示的短摘录，完整提示和终端输出不会写入看板快照。Rust 服务仅监听本地回环地址。
 
 ## 演示数据
 

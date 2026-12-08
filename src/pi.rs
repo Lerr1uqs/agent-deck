@@ -7,6 +7,7 @@ struct Event {
     id: String,
     cwd: PathBuf,
     title: Option<String>,
+    suggested_title: Option<String>,
     status: Status,
 }
 
@@ -41,5 +42,17 @@ pub fn record(payload: &str) -> io::Result<()> {
         Status::Finished => "Pi 本轮已结束。",
         Status::Exited => "Pi 会话已结束。",
     };
-    live_session::record(event.id, event.cwd, event.title, "Pi", event.status, detail)
+    let previous = live_session::load(&event.id)?;
+    live_session::record(
+        live_session::Update {
+            id: event.id,
+            cwd: event.cwd,
+            name: event.title,
+            suggested_title: event.suggested_title,
+            tool: "Pi",
+            status: event.status,
+            detail,
+        },
+        previous,
+    )
 }
