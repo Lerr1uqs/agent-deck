@@ -1,0 +1,10 @@
+id: embed-zellij-and-track-pi
+title: Embed Zellij And Track Pi
+kind: feat
+priority: P2
+createdAt: '2026-12-08T01:41:42+08:00'
+updatedAt: '2026-12-08T01:45:52+08:00'
+affects:
+- type: capability
+  id: embedded-zellij-and-pi
+  change: create

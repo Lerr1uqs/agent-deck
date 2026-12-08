@@ -1,0 +1,54 @@
+# Agent Deck
+
+在一个看板查看并行 CLI 会话的状态与终端位置。Rust 处理会话事件和 Zellij 跳转，React + TypeScript 提供浏览器界面。
+
+## 启动看板
+
+在项目根目录运行以下命令，然后打开 [127.0.0.1:8787](http://127.0.0.1:8787)。
+
+```sh
+npm --prefix web ci
+npm --prefix web run build
+cargo run
+```
+
+## 接入 Claude Code
+
+在项目目录的 Zellij pane 里运行：
+
+```sh
+./target/debug/agent-deck claude --name "我的任务"
+```
+
+要在其他项目开启 Claude，在相应目录运行同一个二进制的绝对路径。要接回已有对话，可在命令末尾加 `--resume`。启动器沿用 Claude Code 现有登录，并为该进程注册 hooks。真实会话视图每秒刷新一次。
+
+点「切回 Zellij」会聚焦已连接客户端里的原 pane。浏览器保持打开，切回你的终端窗口即可继续交互。审批在 Claude Code 里处理。本机验证使用 Zellij 0.44.0。
+
+## 接入 Pi
+
+在项目根目录给 Pi 单独创建一个允许本机 Web 连接的 Zellij session，然后启动 Pi：
+
+```sh
+zellij attach -c pi-deck options --web-sharing on
+./target/debug/agent-deck pi --name "Pi 测试"
+```
+
+启动器只为本次 Pi 进程加载 Deck 扩展，沿用原有登录和参数。扩展会上报启动、作业、等待输入、作业结束和退出事件。
+
+## 在 Deck 里使用终端
+
+在 [本机看板](http://127.0.0.1:8787) 左侧选中会话，右侧会通过本机 `127.0.0.1:8789` 代理加载官方 Zellij 终端。每个 agent 使用独立的 Zellij session，切换左侧行即可切换终端。右侧的登录和输入都由 Zellij 处理。
+
+点「在浏览器打开」会在新标签页进入该会话的 Zellij Web 客户端。如果本机 Web 服务还没启动，运行 `zellij web --start --daemonize --ip 127.0.0.1 --port 8082`。在目标 Zellij 会话里用 `Ctrl+O`、`S` 打开共享菜单，确认该会话已允许 Web 连接。默认键位下，用空格切换共享状态。未开启共享时，Web 客户端可能在登录后反复重连。
+
+首次连接时，Zellij 会要求输入用 `zellij web --create-token` 生成的登录 token。打开 session 后，可以在 Web 客户端选中 Claude 所在的 pane。
+
+本地状态位于 `${XDG_STATE_HOME:-~/.local/state}/agent-deck/sessions`，可用 `AGENT_DECK_STATE_DIR` 为看板和启动器指定同一个替代目录。它只保存状态、项目名、会话名、事件时间和 Zellij 地址等看板元数据。Rust 服务仅监听本地回环地址。
+
+## 演示数据
+
+点右上角「查看演示」，可以用模拟审批和终端预览走一遍流程。演示数据重启后复位。
+
+## Specify
+
+运行 `specify status` 查看会话接入和 Zellij Web 终端的变更状态。

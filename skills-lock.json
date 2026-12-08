@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "specify": {
+      "commit": "d195402ab8310fa56caaac3b72e6df9af3708ab6",
+      "computedHash": "5a06f7bcaf70c132ac4453c06649c3f6b8d1a8756928b3fde2e25df729b9b03c",
+      "skillPath": "skills/specify/SKILL.md",
+      "source": "Lerr1uqs/specify",
+      "sourceType": "github"
+    },
+    "specify-apply-change": {
+      "commit": "d195402ab8310fa56caaac3b72e6df9af3708ab6",
+      "computedHash": "83ed18bd94cc86e65f3dc0c5c690fca7ba849dca81d980aa5979161bb71550e1",
+      "skillPath": "skills/specify-apply-change/SKILL.md",
+      "source": "Lerr1uqs/specify",
+      "sourceType": "github"
+    },
+    "specify-archive-change": {
+      "commit": "d195402ab8310fa56caaac3b72e6df9af3708ab6",
+      "computedHash": "758eff689446f379831931aeb14541eef036804f38cd02056f3a984c1135b359",
+      "skillPath": "skills/specify-archive-change/SKILL.md",
+      "source": "Lerr1uqs/specify",
+      "sourceType": "github"
+    },
+    "specify-audit": {
+      "commit": "d195402ab8310fa56caaac3b72e6df9af3708ab6",
+      "computedHash": "7e317f9cb6393c9a7dd500fd59b514f1542b2ad2d6976974d789671527e5aafa",
+      "skillPath": "skills/specify-audit/SKILL.md",
+      "source": "Lerr1uqs/specify",
+      "sourceType": "github"
+    },
+    "specify-explore": {
+      "commit": "d195402ab8310fa56caaac3b72e6df9af3708ab6",
+      "computedHash": "1d5b8cde37b95512ee6457f811a5b2360813789aa83fdf9acf5e47b3dbbba73a",
+      "skillPath": "skills/specify-explore/SKILL.md",
+      "source": "Lerr1uqs/specify",
+      "sourceType": "github"
+    },
+    "specify-propose": {
+      "commit": "d195402ab8310fa56caaac3b72e6df9af3708ab6",
+      "computedHash": "8e4fae25fa8f0ff828ec9c80ed59f62565bd367a6b9310cccd565c0d2f403f0c",
+      "skillPath": "skills/specify-propose/SKILL.md",
+      "source": "Lerr1uqs/specify",
+      "sourceType": "github"
+    },
+    "specify-workflow": {
+      "commit": "d195402ab8310fa56caaac3b72e6df9af3708ab6",
+      "computedHash": "da7a2ee9c6d1276ac029d4b0fb98e5bef401dc6351a4555cdb55f0d7cc0aa2e8",
+      "skillPath": "skills/specify-workflow/SKILL.md",
+      "source": "Lerr1uqs/specify",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

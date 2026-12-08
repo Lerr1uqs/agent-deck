@@ -1,0 +1,10 @@
+id: session-dashboard-demo
+title: Session Dashboard Demo
+kind: feat
+priority: P2
+createdAt: '2026-12-08T01:09:09+08:00'
+updatedAt: '2026-12-08T01:13:38+08:00'
+affects:
+- type: capability
+  id: session-dashboard-demo
+  change: create

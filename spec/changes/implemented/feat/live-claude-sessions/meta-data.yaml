@@ -1,0 +1,10 @@
+id: live-claude-sessions
+title: Live Claude Sessions
+kind: feat
+priority: P2
+createdAt: '2026-12-08T01:23:32+08:00'
+updatedAt: '2026-12-08T01:28:51+08:00'
+affects:
+- type: capability
+  id: live-claude-sessions
+  change: create

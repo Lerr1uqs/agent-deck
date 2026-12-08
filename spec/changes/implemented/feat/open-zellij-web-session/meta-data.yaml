@@ -1,0 +1,10 @@
+id: open-zellij-web-session
+title: Open Zellij Web Session
+kind: feat
+priority: P2
+createdAt: '2026-12-08T01:31:59+08:00'
+updatedAt: '2026-12-08T01:33:13+08:00'
+affects:
+- type: capability
+  id: zellij-web-launch
+  change: create
